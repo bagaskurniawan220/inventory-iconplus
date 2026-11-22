@@ -21,7 +21,7 @@
                 <table class="table table-hover align-middle">
                     <thead class="table-light">
                         <tr>
-                            <th>#</th>
+                            <th>No</th>
                             <th>Nama</th>
                             <th>Deskripsi</th>
                             <th>Jumlah Barang</th>

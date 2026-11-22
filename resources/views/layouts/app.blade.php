@@ -36,7 +36,12 @@
         <i class="bi bi-tags"></i> Kategori
     </a>
 </li>
-                <li><a href="#"><i class="bi bi-rulers"></i> Satuan</a></li>
+                <li>
+    <a href="{{ route('units.index') }}"
+       class="{{ request()->routeIs('units.*') ? 'active' : '' }}">
+        <i class="bi bi-rulers"></i> Satuan
+    </a>
+</li>
                 <li><a href="#"><i class="bi bi-truck"></i> Supplier</a></li>
             @endif
 
