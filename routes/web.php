@@ -5,6 +5,7 @@ use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\UnitController;
 use App\Http\Controllers\SupplierController;
+use App\Http\Controllers\ItemController;
 use Illuminate\Support\Facades\Route;
 
 // Halaman untuk yang BELUM login
@@ -24,5 +25,6 @@ Route::middleware('auth')->group(function () {
         Route::resource('categories', CategoryController::class)->except('show');
         Route::resource('units', UnitController::class)->except('show');
         Route::resource('suppliers', SupplierController::class)->except('show');
+        Route::resource('items', ItemController::class)->except('show');
     });
 });

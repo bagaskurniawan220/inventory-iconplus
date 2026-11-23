@@ -26,23 +26,31 @@
             </li>
 
             <li class="menu-title">Data Master</li>
-            <li><a href="#"><i class="bi bi-box"></i> Barang</a></li>
+
             <li><a href="#"><i class="bi bi-geo-alt"></i> Lokasi</a></li>
 
             {{-- Menu ini hanya muncul untuk admin --}}
             @if (auth()->user()->isAdmin())
                 <li>
-    <a href="{{ route('categories.index') }}" class="{{ request()->routeIs('categories.*') ? 'active' : '' }}">
-        <i class="bi bi-tags"></i> Kategori
-    </a>
-</li>
+                    <a href="{{ route('items.index') }}" class="{{ request()->routeIs('items.*') ? 'active' : '' }}">
+                        <i class="bi bi-box"></i> Barang
+                    </a>
+                </li>
                 <li>
-    <a href="{{ route('units.index') }}"
-       class="{{ request()->routeIs('units.*') ? 'active' : '' }}">
-        <i class="bi bi-rulers"></i> Satuan
-    </a>
-</li>
-                <li><a href="#"><i class="bi bi-truck"></i> Supplier</a></li>
+                    <a href="{{ route('categories.index') }}" class="{{ request()->routeIs('categories.*') ? 'active' : '' }}">
+                        <i class="bi bi-tags"></i> Kategori
+                    </a>
+                </li>
+                <li>
+                    <a href="{{ route('units.index') }}" class="{{ request()->routeIs('units.*') ? 'active' : '' }}">
+                        <i class="bi bi-rulers"></i> Satuan
+                    </a>
+                </li>
+                <li>
+                    <a href="{{ route('suppliers.index') }}" class="{{ request()->routeIs('suppliers.*') ? 'active' : '' }}">
+                        <i class="bi bi-truck"></i> Supplier
+                    </a>
+                </li>
             @endif
 
             <li class="menu-title">Transaksi</li>
