@@ -19,12 +19,10 @@ Route::middleware('auth')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
-   // Halaman khusus admin
-Route::middleware('role:admin')->group(function () {
-    Route::resource('categories', CategoryController::class)->except('show');
-
-    // Pengelolaan satuan barang
-    Route::resource('units', UnitController::class)->except('show');
-});
-Route::resource('suppliers', SupplierController::class)->except('show');
+    // Halaman khusus admin (data master)
+    Route::middleware('role:admin')->group(function () {
+        Route::resource('categories', CategoryController::class)->except('show');
+        Route::resource('units', UnitController::class)->except('show');
+        Route::resource('suppliers', SupplierController::class)->except('show');
+    });
 });
