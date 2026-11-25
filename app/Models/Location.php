@@ -33,4 +33,8 @@ class Location extends Model
     {
         return $this->hasMany(ItemStock::class);
     }
+    public function itemSerials(): HasMany
+{
+    return $this->hasMany(ItemSerial::class);
+}
 }

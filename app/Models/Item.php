@@ -38,6 +38,17 @@ class Item extends Model
         return $this->hasMany(ItemStock::class);
     }
 
+    // Barang dapat disimpan di beberapa lokasi
+public function locations()
+{
+    return $this->belongsToMany(
+        Location::class,
+        'item_stocks',
+        'item_id',
+        'location_id'
+    )->withPivot('quantity');
+}
+
     // Total stok = jumlah stok dari semua lokasi
     public function getTotalStockAttribute(): int
     {

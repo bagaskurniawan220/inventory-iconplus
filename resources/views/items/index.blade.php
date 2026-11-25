@@ -26,7 +26,8 @@
                             <th>Nama</th>
                             <th>Kategori</th>
                             <th>Supplier</th>
-                            <th>Stok</th>
+<th>Lokasi Penyimpanan</th>
+<th>Stok</th>
                             <th>Stok Min</th>
                             <th class="text-end">Aksi</th>
                         </tr>
@@ -40,7 +41,24 @@
                                 <td class="fw-semibold">{{ $i->name }}</td>
                                 <td>{{ $i->category->name }}</td>
                                 <td>{{ $i->supplier->name ?? '-' }}</td>
-                                <td>
+
+<td>
+    @forelse ($i->stocks as $stock)
+        <div class="mb-1">
+            <span class="badge bg-info text-dark">
+                {{ $stock->location->code ?? '-' }}
+            </span>
+            <small>
+                {{ $stock->location->name ?? 'Lokasi tidak ditemukan' }}
+                ({{ $stock->quantity }})
+            </small>
+        </div>
+    @empty
+        <span class="text-muted">Belum ada stok</span>
+    @endforelse
+</td>
+
+<td>
                                     {{-- merah kalau stok sudah di bawah atau sama dengan batas minimum --}}
                                     <span class="badge {{ $stok <= $i->min_stock ? 'bg-danger' : 'bg-success' }}">{{ $stok }}</span>
                                     {{ $i->unit->name }}
@@ -60,7 +78,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="8" class="text-center text-muted py-4">Belum ada data barang.</td>
+                                <td colspan="9" class="text-center text-muted py-4">Belum ada data barang.</td>
                             </tr>
                         @endforelse
                     </tbody>

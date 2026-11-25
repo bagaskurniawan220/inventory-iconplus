@@ -15,7 +15,7 @@ class ItemController extends Controller
     // Daftar barang + pencarian (nama, SKU, barcode)
     public function index(Request $request)
     {
-        $items = Item::with(['category', 'unit', 'supplier'])
+        $items = Item::with(['category','unit','supplier','stocks.location',])
             ->withSum('stocks', 'quantity') // total stok dihitung sekali, bukan per baris
             ->when($request->q, function ($query, $q) {
                 $query->where(function ($sub) use ($q) {

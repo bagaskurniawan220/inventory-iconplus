@@ -27,7 +27,12 @@
 
             <li class="menu-title">Data Master</li>
 
-            <li><a href="#"><i class="bi bi-geo-alt"></i> Lokasi</a></li>
+            <li>
+    <a href="{{ route('locations.index') }}"
+       class="{{ request()->routeIs('locations.*') ? 'active' : '' }}">
+        <i class="bi bi-geo-alt"></i> Lokasi
+    </a>
+</li>
 
             {{-- Menu ini hanya muncul untuk admin --}}
             @if (auth()->user()->isAdmin())
