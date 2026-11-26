@@ -216,6 +216,13 @@ class LocationController extends Controller
                 'Lokasi tidak dapat dihapus karena sudah digunakan pada transaksi transfer.'
             );
         }
+        // Periksa riwayat stok opname
+if ($location->stockOpnames()->exists()) {
+    return back()->with(
+        'error',
+        'Lokasi tidak dapat dihapus karena sudah digunakan pada transaksi stok opname.'
+    );
+}
 
         $name = $location->name;
 

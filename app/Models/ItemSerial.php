@@ -1,9 +1,9 @@
 <?php
 
 namespace App\Models;
-
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class ItemSerial extends Model
 {
@@ -23,4 +23,18 @@ class ItemSerial extends Model
     {
         return $this->belongsTo(Location::class);
     }
+    public function stockInDetails(): HasMany
+{
+    return $this->hasMany(StockInDetail::class);
+}
+
+public function stockOutDetails(): HasMany
+{
+    return $this->hasMany(StockOutDetail::class);
+}
+
+public function stockTransferDetails(): HasMany
+{
+    return $this->hasMany(StockTransferDetail::class);
+}
 }

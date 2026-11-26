@@ -78,7 +78,29 @@
 </div>
 
 <div class="mb-3">
-    <label class="form-label">Stok Minimum <span class="text-danger">*</span></label>
+    <div class="form-check">
+        <input
+            type="checkbox"
+            name="uses_serial_number"
+            value="1"
+            id="uses_serial_number"
+            class="form-check-input @error('uses_serial_number') is-invalid @enderror"
+            {{ old('uses_serial_number', $item->uses_serial_number ?? false) ? 'checked' : '' }}
+        >
+
+        <label class="form-check-label" for="uses_serial_number">
+            Barang menggunakan Serial Number
+        </label>
+
+        @error('uses_serial_number')
+            <div class="invalid-feedback">{{ $message }}</div>
+        @enderror
+    </div>
+
+    <div class="form-text">
+        Centang jika setiap unit barang memiliki nomor seri unik yang perlu dicatat.
+    </div>
+</div>
     <input type="number" name="min_stock" min="0" value="{{ old('min_stock', $item->min_stock ?? 0) }}"
            class="form-control @error('min_stock') is-invalid @enderror">
     @error('min_stock')

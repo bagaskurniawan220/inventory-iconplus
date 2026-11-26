@@ -5,6 +5,11 @@ namespace App\Http\Controllers;
 use App\Models\ActivityLog;
 use App\Models\Category;
 use App\Models\Item;
+use App\Models\ItemSerial;
+use App\Models\StockIn;
+use App\Models\StockOut;
+use App\Models\StockTransfer;
+use App\Models\StockOpname;
 use App\Models\Supplier;
 use App\Models\Unit;
 use Illuminate\Http\Request;
@@ -40,6 +45,9 @@ class ItemController extends Controller
     // Simpan barang baru
     public function store(Request $request)
     {
+         $request->merge([
+        'uses_serial_number' => $request->boolean('uses_serial_number'),
+    ]);
         $data = $request->validate($this->aturan(), $this->pesan());
 
         $item = Item::create($data);
@@ -59,6 +67,9 @@ class ItemController extends Controller
     // Simpan perubahan
     public function update(Request $request, Item $item)
     {
+        $request->merge([
+        'uses_serial_number' => $request->boolean('uses_serial_number'),
+    ]);
         $data = $request->validate($this->aturan($item->id), $this->pesan());
 
         $item->update($data);
@@ -69,22 +80,73 @@ class ItemController extends Controller
             ->with('success', 'Barang berhasil diubah.');
     }
 
-    // Hapus barang
-    public function destroy(Item $item)
-    {
-        // Barang yang sudah punya catatan stok tidak boleh dihapus
-        if ($item->stocks()->exists()) {
-            return back()->with('error', 'Barang tidak bisa dihapus karena sudah memiliki catatan stok.');
-        }
 
-        $nama = "{$item->sku} - {$item->name}";
-        $item->delete();
-
-        $this->catat('hapus barang', "Menghapus barang {$nama}");
-
-        return redirect()->route('items.index')
-            ->with('success', 'Barang berhasil dihapus.');
+// Hapus barang
+public function destroy(Item $item)
+{
+    // Periksa apakah barang masih memiliki stok
+    if ($item->stocks()->exists()) {
+        return back()->with(
+            'error',
+            'Barang tidak bisa dihapus karena masih memiliki catatan stok.'
+        );
     }
+
+    // Periksa apakah barang memiliki serial number
+    if (ItemSerial::where('item_id', $item->id)->exists()) {
+        return back()->with(
+            'error',
+            'Barang tidak bisa dihapus karena memiliki data serial number.'
+        );
+    }
+
+    // Periksa riwayat stok masuk
+    if (StockIn::where('item_id', $item->id)->exists()) {
+        return back()->with(
+            'error',
+            'Barang tidak bisa dihapus karena memiliki riwayat stok masuk.'
+        );
+    }
+
+    // Periksa riwayat stok keluar
+    if (StockOut::where('item_id', $item->id)->exists()) {
+        return back()->with(
+            'error',
+            'Barang tidak bisa dihapus karena memiliki riwayat stok keluar.'
+        );
+    }
+
+    // Periksa riwayat transfer
+    if (StockTransfer::where('item_id', $item->id)->exists()) {
+        return back()->with(
+            'error',
+            'Barang tidak bisa dihapus karena memiliki riwayat transfer.'
+        );
+    }
+
+    // Periksa riwayat stok opname
+    if (StockOpname::where('item_id', $item->id)->exists()) {
+        return back()->with(
+            'error',
+            'Barang tidak bisa dihapus karena memiliki riwayat stok opname.'
+        );
+    }
+
+    // Jika semua pemeriksaan lolos, barang boleh dihapus
+    $nama = "{$item->sku} - {$item->name}";
+
+    $item->delete();
+
+    $this->catat(
+        'hapus barang',
+        "Menghapus barang {$nama}"
+    );
+
+    return redirect()
+        ->route('items.index')
+        ->with('success', 'Barang berhasil dihapus.');
+}
+
 
     // Data untuk dropdown di form
     private function dataPilihan(): array
@@ -105,8 +167,9 @@ class ItemController extends Controller
             'supplier_id' => ['nullable', 'exists:suppliers,id'],
             'sku'         => ['required', 'max:50', 'unique:items,sku,' . $ignoreId],
             'name'        => ['required', 'max:150'],
-            'barcode'     => ['nullable', 'max:50', 'unique:items,barcode,' . $ignoreId],
-            'min_stock'   => ['required', 'integer', 'min:0'],
+            'barcode' => ['nullable', 'max:50', 'unique:items,barcode,' . $ignoreId],
+            'uses_serial_number' => ['required', 'boolean'],
+            'min_stock' => ['required', 'integer', 'min:0'],
             'description' => ['nullable', 'max:1000'],
         ];
     }
