@@ -8,6 +8,10 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
     <link href="{{ asset('css/admin.css') }}" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="{{ asset('css/theme.css') }}?v={{ @filemtime(public_path('css/theme.css')) }}" rel="stylesheet">
 </head>
 <body>
 
@@ -71,14 +75,26 @@
                     <i class="bi bi-arrow-left-right"></i> Pindah Barang
                 </a>
             </li>
-            <li><a href="#"><i class="bi bi-clipboard-check"></i> Stok Opname</a></li>
+            <li>
+                <a href="{{ route('stock-opnames.index') }}" class="{{ request()->routeIs('stock-opnames.*') ? 'active' : '' }}">
+                    <i class="bi bi-clipboard-check"></i> Stok Opname
+                </a>
+            </li>
 
             <li class="menu-title">Laporan</li>
-            <li><a href="#"><i class="bi bi-file-earmark-text"></i> Laporan</a></li>
+            <li>
+                <a href="{{ route('reports.index') }}" class="{{ request()->routeIs('reports.*') ? 'active' : '' }}">
+                    <i class="bi bi-file-earmark-text"></i> Laporan
+                </a>
+            </li>
 
             @if (auth()->user()->isAdmin())
                 <li class="menu-title">Pengaturan</li>
-                <li><a href="#"><i class="bi bi-people"></i> Pengguna</a></li>
+                <li>
+                    <a href="{{ route('users.index') }}" class="{{ request()->routeIs('users.*') ? 'active' : '' }}">
+                        <i class="bi bi-people"></i> Pengguna
+                    </a>
+                </li>
                 <li>
                     <a href="{{ route('activity-logs.index') }}" class="{{ request()->routeIs('activity-logs.*') ? 'active' : '' }}">
                         <i class="bi bi-activity"></i> Log Aktivitas
@@ -132,7 +148,9 @@
             </div>
         @endif
 
-        @yield('content')
+        <div class="content">
+            @yield('content')
+        </div>
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>

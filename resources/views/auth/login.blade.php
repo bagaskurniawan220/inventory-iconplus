@@ -68,6 +68,12 @@
         }
         .form-check-input:focus { border-color: #0d4a8f; box-shadow: 0 0 0 .2rem rgba(13, 74, 143, .15); }
         .form-check-input:checked { background-color: #0d4a8f; border-color: #0d4a8f; }
+        .alert-signin {
+            font-size: .85rem;
+            border-radius: 4px;
+        }
+        .switch-link a { color: #0d4a8f; font-weight: 600; text-decoration: none; }
+        .switch-link a:hover { text-decoration: underline; }
     </style>
 </head>
 <body>
@@ -89,10 +95,24 @@
                     <h1 class="mb-1">Masuk</h1>
                     <p class="text-secondary small mb-4">Gunakan akun Anda untuk melanjutkan.</p>
 
+                    {{-- Notifikasi saat pengguna belum sign in atau diarahkan oleh middleware --}}
+                    @if(session('warning') || session('status') || request()->has('unauthenticated'))
+                        <div class="alert alert-warning alert-signin py-2 px-3 mb-3" role="alert">
+                            {{ session('warning') ?? session('status') ?? 'Anda belum sign in. Silakan masuk terlebih dahulu.' }}
+                        </div>
+                    @endif
+
+                    {{-- Notifikasi error umum jika kredensial salah --}}
+                    @if($errors->any() && !$errors->has('email') && !$errors->has('password'))
+                        <div class="alert alert-danger alert-signin py-2 px-3 mb-3" role="alert">
+                            {{ $errors->first() }}
+                        </div>
+                    @endif
+
                     <form method="POST" action="{{ route('login.proses') }}" novalidate>
                         @csrf
 
-                        <div class="mb-9">
+                        <div class="mb-3">
                             <label for="email" class="form-label">Email</label>
                             <input type="email" id="email" name="email" value="{{ old('email') }}"
                                    class="form-control @error('email') is-invalid @enderror"
@@ -102,7 +122,7 @@
                             @enderror
                         </div>
 
-                        <div class="mb-9">
+                        <div class="mb-3">
                             <label for="password" class="form-label">Password</label>
                             <div class="input-group has-validation">
                                 <input type="password" id="password" name="password"
@@ -115,7 +135,7 @@
                             </div>
                         </div>
 
-                        <div class="form-check mb-5">
+                        <div class="form-check mb-4">
                             <input class="form-check-input" type="checkbox" name="remember" id="remember">
                             <label class="form-check-label small" for="remember">Ingat saya</label>
                         </div>
@@ -123,7 +143,12 @@
                         <button type="submit" class="btn btn-masuk w-100">Masuk</button>
                     </form>
 
-                    <p class="text-secondary small mt-4 mb-0">&copy; {{ date('Y') }} Inventory IconPlus</p>
+                    {{-- Tautan ke halaman daftar --}}
+                    <p class="switch-link small text-secondary mt-4 mb-0">
+                        Belum punya akun? <a href="{{ route('register') }}">Daftar</a>
+                    </p>
+
+                    <p class="text-secondary small mt-3 mb-0">&copy; {{ date('Y') }} Inventory IconPlus</p>
                 </div>
             </div>
 

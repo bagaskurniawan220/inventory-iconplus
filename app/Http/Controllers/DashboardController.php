@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ActivityLog;
 use App\Models\Item;
 use App\Models\ItemSerial;
 use App\Models\ItemStock;
@@ -10,10 +11,12 @@ use App\Models\StockIn;
 use App\Models\StockOut;
 use App\Models\StockTransfer;
 use App\Models\Supplier;
+use App\Models\User;
+use Illuminate\Http\Request;
 
 class DashboardController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
         $monthStart = now()->startOfMonth()->toDateString();
 
@@ -68,6 +71,20 @@ class DashboardController extends Controller
             ->take(5)
             ->get();
 
+        // Data khusus admin: jumlah pengguna dan aktivitas terbaru.
+        $totalAdmins = 0;
+        $totalPetugas = 0;
+        $recentLogs = collect();
+
+        /** @var \App\Models\User|null $user */
+        $user = $request->user();
+
+        if ($user && $user->isAdmin()) {
+            $totalAdmins = User::where('role', 'admin')->count();
+            $totalPetugas = User::where('role', 'petugas')->count();
+            $recentLogs = ActivityLog::latest()->take(6)->get();
+        }
+
         return view('dashboard', compact(
             'totalItems',
             'totalStock',
@@ -80,7 +97,10 @@ class DashboardController extends Controller
             'lowStockItems',
             'stockByLocation',
             'recentIns',
-            'recentOuts'
+            'recentOuts',
+            'totalAdmins',
+            'totalPetugas',
+            'recentLogs'
         ));
     }
 }

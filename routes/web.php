@@ -6,11 +6,14 @@ use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ItemController;
 use App\Http\Controllers\LocationController;
+use App\Http\Controllers\ReportController;
 use App\Http\Controllers\StockInController;
+use App\Http\Controllers\StockOpnameController;
 use App\Http\Controllers\StockOutController;
 use App\Http\Controllers\StockTransferController;
 use App\Http\Controllers\SupplierController;
 use App\Http\Controllers\UnitController;
+use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
 // Halaman untuk pengguna yang belum login
@@ -37,7 +40,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])
         ->name('logout');
 
-    // Transaksi stok untuk admin dan petugas
+    // Transaksi stok dan laporan untuk admin dan petugas
     Route::middleware('role:admin,petugas')->group(function () {
 
         // Stok masuk
@@ -69,6 +72,26 @@ Route::middleware('auth')->group(function () {
 
         Route::post('/stock-transfers', [StockTransferController::class, 'store'])
             ->name('stock-transfers.store');
+
+        // Stok opname (input hasil hitung fisik)
+        Route::get('/stock-opnames', [StockOpnameController::class, 'index'])
+            ->name('stock-opnames.index');
+
+        Route::get('/stock-opnames/create', [StockOpnameController::class, 'create'])
+            ->name('stock-opnames.create');
+
+        Route::post('/stock-opnames', [StockOpnameController::class, 'store'])
+            ->name('stock-opnames.store');
+
+        // Laporan
+        Route::get('/reports', [ReportController::class, 'index'])
+            ->name('reports.index');
+
+        Route::get('/reports/print', [ReportController::class, 'printPage'])
+            ->name('reports.print');
+
+        Route::get('/reports/export', [ReportController::class, 'export'])
+            ->name('reports.export');
     });
 
     // Data master dan pengaturan khusus admin
@@ -87,6 +110,17 @@ Route::middleware('auth')->group(function () {
             ->except('show');
 
         Route::resource('locations', LocationController::class)
+            ->except('show');
+
+        // Persetujuan stok opname
+        Route::post('/stock-opnames/{stockOpname}/approve', [StockOpnameController::class, 'approve'])
+            ->name('stock-opnames.approve');
+
+        Route::post('/stock-opnames/{stockOpname}/reject', [StockOpnameController::class, 'reject'])
+            ->name('stock-opnames.reject');
+
+        // Manajemen pengguna
+        Route::resource('users', UserController::class)
             ->except('show');
 
         // Log aktivitas
