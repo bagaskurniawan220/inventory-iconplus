@@ -18,11 +18,20 @@ use Illuminate\Support\Facades\Route;
 
 // Halaman untuk pengguna yang belum login
 Route::middleware('guest')->group(function () {
+
+    // Login
     Route::get('/login', [AuthController::class, 'showLogin'])
         ->name('login');
 
     Route::post('/login', [AuthController::class, 'login'])
         ->name('login.proses');
+
+    // Register / Sign Up
+    Route::get('/register', [AuthController::class, 'showRegister'])
+        ->name('register');
+
+    Route::post('/register', [AuthController::class, 'register'])
+        ->name('register.proses');
 });
 
 // Halaman untuk pengguna yang sudah login
